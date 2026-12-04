@@ -1,0 +1,4 @@
+import {categories} from './config.js';export function notificationDefaults(){return {categories:Object.fromEntries(categories.map(c=>[c,false])),quietStart:'22:00',quietEnd:'08:00',sound:true,vibration:true,digest:false}}
+export function inQuietHours(time,start,end){if(![time,start,end].every(x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x)))throw Error('Ungültige Uhrzeit');if(start===end)return false;return start<end?time>=start&&time<end:time>=start||time<end}
+export function notificationDecision({authorized,approved,adminDisabled,preferences,category,time,muted}){if(!authorized||!approved||adminDisabled||muted||!preferences.categories[category])return 'none';if(inQuietHours(time,preferences.quietStart,preferences.quietEnd)||preferences.digest)return 'defer';return 'send'}
+export function pendingApprovalReminder(lastSent,now=Date.now()){return lastSent==null||now-lastSent>=86400000}
